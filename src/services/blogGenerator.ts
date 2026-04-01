@@ -205,12 +205,22 @@ export async function generateBlogFromContent(content: string, sourceUrl: string
         const result = JSON.parse(completion.choices[0]?.message?.content || "{}");
         
         // --- IMAGE GENERATION PHASE ---
-        console.log("Generating AI images for:", result.title);
+        console.log("🎨 Starting AI image generation for:", result.title);
+        console.log("📝 Image Prompts:");
+        console.log("  1. Feature:", result.feature_image_prompt?.substring(0, 60) + "...");
+        console.log("  2. Content 1:", result.content_image_prompt_1?.substring(0, 60) + "...");
+        console.log("  3. Content 2:", result.content_image_prompt_2?.substring(0, 60) + "...");
+        
         const [featureImg, contentImg1, contentImg2] = await Promise.all([
             generateAIImage(result.feature_image_prompt, "widescreen_16_9"),
             generateAIImage(result.content_image_prompt_1, "square_1_1"),
             generateAIImage(result.content_image_prompt_2, "square_1_1")
         ]);
+        
+        console.log("✅ Image Generation Results:");
+        console.log("  Feature Image:", featureImg ? "✓ Generated" : "✗ Failed");
+        console.log("  Content Image 1:", contentImg1 ? "✓ Generated" : "✗ Failed");
+        console.log("  Content Image 2:", contentImg2 ? "✓ Generated" : "✗ Failed");
 
         const finalBlogData = {
             title: result.title,
@@ -223,12 +233,18 @@ export async function generateBlogFromContent(content: string, sourceUrl: string
             blog_images: [contentImg1, contentImg2].filter(Boolean) as string[],
             created_at: new Date().toISOString()
         };
+        
+        console.log("💾 Saving to database:");
+        console.log("  Feature Image:", finalBlogData.feature_image ? "✓ Included" : "✗ Missing");
+        console.log("  Content Images Count:", finalBlogData.blog_images.length);
 
         const { error: dbError } = await supabase
             .from('blogs')
             .insert([finalBlogData]);
 
         if (dbError) throw dbError;
+        
+        console.log("🎉 Blog saved successfully with", finalBlogData.blog_images.length, "content images!");
 
         if (siteId) {
             await supabase.from('sites').update({ last_run: new Date().toISOString() }).eq('id', siteId);

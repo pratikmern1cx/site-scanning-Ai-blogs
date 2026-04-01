@@ -17,6 +17,13 @@ const BlogPreview: React.FC<BlogPreviewProps> = ({ blog, onClose, onDeleted }) =
 
     useEffect(() => {
         document.body.style.overflow = 'hidden';
+        
+        // Debug: Log all images
+        console.log('📸 Blog Preview Images:');
+        console.log('  Feature Image:', blog.feature_image);
+        console.log('  Content Images:', blog.blog_images);
+        console.log('  Total Content Images:', blog.blog_images?.length || 0);
+        
         return () => { document.body.style.overflow = 'unset'; };
     }, []);
 
